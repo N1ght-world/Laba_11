@@ -6,85 +6,118 @@
 #define N 10
 #define M 100
 
+// Вычисление функции
 double f(double x)
 {
     return x * x + sin(5 * x);
 }
 
-int main()
+// Преобразование массива
+int preob(float A[], float B[], int n)
 {
-    setlocale(LC_ALL, "ru_RU.UTF-8");
+    int i, count = 0;
 
-    printf("=== ЗАДАНИЕ 1 ===\n");
-
-    float A[N], B[N];
-    float sum = 0;
-    int i;
-
-    for (i = 0; i < N; i++)
-    {
-        printf("A[%d] = ", i + 1);
-        scanf("%f", &A[i]);
-    }
-
-    printf("| Индекс | Исходное значение | Новое значение |\n");
-
-    for (i = 0; i < N; i++)
+    for (i = 0; i < n; i++)
     {
         B[i] = A[i];
 
         if (A[i] == 0)
+        {
             B[i] = i + 1;
-
-        printf("| %6d | %17.2f | %14.2f |\n",
-            i + 1, A[i], B[i]);
-
-        sum += A[i];
+            count++;
+        }
     }
 
-    printf("Среднее арифметическое = %.3f\n", sum / N);
+    return count;
+}
 
-    printf("\n=== ЗАДАНИЕ 2 ===\n");
+// Вычисление среднего арифметического
+double sr(float A[], int n)
+{
+    double sum = 0;
+    int i;
 
-    double y[M];
-    double a = 0.1, b = 2.1;
-    double h = (b - a) / (M - 1);
-    double x, sp = 0, so = 0;
-    int kp = 0, ko = 0;
+    for (i = 0; i < n; i++)
+        sum += A[i];
 
-    for (i = 0; i < M; i++)
+    return sum / n;
+}
+
+// Расчёт характеристик массива
+double ras(double y[], int n, double a, double b, int mode)
+{
+    double h, x, sum = 0;
+    int i, count = 0;
+
+    h = (b - a) / (n - 1);
+
+    for (i = 0; i < n; i++)
     {
         x = a + i * h;
         y[i] = f(x);
+    }
 
-        if (y[i] > 0)
+    for (i = 0; i < n; i++)
+    {
+        if (mode == 1 && y[i] > 0)
         {
-            sp += y[i];
-            kp++;
+            sum += y[i];
+            count++;
         }
 
-        if (y[i] < 0)
+        if (mode == 2 && y[i] < 0)
         {
-            so += y[i];
-            ko++;
+            sum += y[i];
+            count++;
         }
     }
 
-    printf("Массив y: сумма+ = %.4f, сумма- = %.4f, "
-        "кол-во+ = %d, кол-во- = %d",
-        sp, so, kp, ko);
+    if (mode == 3)
+    {
+        for (i = 0; i < n; i++)
+        {
+            if (y[i] > 0)
+            {
+                sum += y[i];
+                count++;
+            }
+        }
 
-    if (kp > 0)
-        printf(", среднее+ = %.4f\n", sp / kp);
-    else
-        printf(", положительных элементов нет\n");
+        if (count > 0)
+            return sum / count;
 
-    printf("\n=== ЗАДАНИЕ 3 ===\n");
+        return 0;
+    }
 
-    float s = 0;
-    int k = -1;
+    return sum;
+}
 
-    for (i = 0; i < N; i++)
+// Подсчёт количества элементов
+int kol(double y[], int n, int mode)
+{
+    int i, count = 0;
+
+    for (i = 0; i < n; i++)
+    {
+        if (mode == 1 && y[i] > 0)
+            count++;
+
+        if (mode == 2 && y[i] < 0)
+            count++;
+    }
+
+    return count;
+}
+
+// Домашнее задание
+double dz(float A[], int n, int* found)
+{
+    double sum = 0;
+    int i, k = -1;
+
+    *found = 0;
+
+    for (i = 0; i < n; i++)
     {
         if (A[i] < 0)
         {
@@ -95,11 +128,71 @@ int main()
 
     if (k != -1)
     {
-        for (i = k + 1; i < N; i++)
-            s += fabs(A[i]);
+        *found = 1;
 
-        printf("Сумма модулей = %.2f\n", s);
+        for (i = k + 1; i < n; i++)
+            sum += fabs(A[i]);
     }
+
+    return sum;
+}
+
+int main()
+{
+    setlocale(LC_ALL, "ru_RU.UTF-8");
+
+    float A[N], B[N];
+    double y[M];
+    int i, count, kp, ko, found;
+
+    printf("=== ЗАДАНИЕ 1 ===\n");
+
+    for (i = 0; i < N; i++)
+    {
+        printf("A[%d] = ", i + 1);
+        scanf("%f", &A[i]);
+    }
+
+    count = preob(A, B, N);
+
+    printf("\n| Индекс | Исходное значение | Новое значение |\n");
+
+    for (i = 0; i < N; i++)
+    {
+        printf("| %6d | %17.2f | %14.2f |\n",
+            i + 1, A[i], B[i]);
+    }
+
+    printf("\nКоличество замен = %d\n", count);
+    printf("Среднее арифметическое = %.3f\n", sr(A, N));
+
+    printf("\n=== ЗАДАНИЕ 2 ===\n");
+
+    ras(y, M, 0.1, 2.1, 0);
+
+    double sp = ras(y, M, 0.1, 2.1, 1);
+    double so = ras(y, M, 0.1, 2.1, 2);
+    double avg = ras(y, M, 0.1, 2.1, 3);
+
+    kp = kol(y, M, 1);
+    ko = kol(y, M, 2);
+
+    printf("Сумма положительных = %.4f\n", sp);
+    printf("Сумма отрицательных = %.4f\n", so);
+    printf("Количество положительных = %d\n", kp);
+    printf("Количество отрицательных = %d\n", ko);
+
+    if (kp > 0)
+        printf("Среднее положительных = %.4f\n", avg);
+    else
+        printf("Положительных элементов нет\n");
+
+    printf("\n=== ЗАДАНИЕ 3 ===\n");
+
+    double sum = dz(A, N, &found);
+
+    if (found)
+        printf("Сумма модулей = %.2f\n", sum);
     else
         printf("Отрицательных элементов нет\n");
 
